@@ -31,6 +31,7 @@ For each account (entity names start with the provider's name, e.g. `panda`):
 | `binary_sensor.<provider>_collection_tomorrow` | On when a bin is collected tomorrow, with which ones |
 | `calendar.<provider>_collections` | Collections to come, and past ones with their weight |
 | `sensor.<provider>_last_collection_weight` | Weight of the last lift, in kg, and which bin it was * |
+| `sensor.<provider>_<bin>_weight` | Weight of the last lift of each bin, in kg, with its past lifts in the statistics * |
 | `sensor.<provider>_balance` | Account balance, in euro * |
 | `sensor.<provider>_last_invoice` | Amount of the last invoice, with its date * |
 
@@ -78,6 +79,26 @@ automation:
         data:
           message: >-
             Put out: {{ state_attr('binary_sensor.panda_collection_tomorrow', 'bins') | join(', ') }}
+```
+
+## Weight history
+
+The provider tells the date and weight of every past lift, so BinDay writes them into Home
+Assistant's statistics when it starts: the weight sensor of each bin has its whole history from the
+first day, not only from when you installed it. A statistics graph shows it:
+
+```yaml
+type: statistics-graph
+title: Bin weights
+chart_type: line
+period: day
+stat_types:
+  - max
+entities:
+  - sensor.panda_waste_weight
+  - sensor.panda_recycling_weight
+  - sensor.panda_compost_weight
+days_to_show: 365
 ```
 
 ## Panda (Ireland)

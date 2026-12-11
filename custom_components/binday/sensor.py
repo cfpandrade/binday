@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorEntityDescription, SensorStateClass
@@ -13,9 +13,10 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import BinDayConfigEntry, BinDayCoordinator
-from .models import BinDayData
+from .models import BinDayData, Lift
 from .providers.base import BALANCE, INVOICES, WEIGHTS
 from .entity import BinDayEntity, slug
+from .history import import_weights
 
 CURRENCY = "EUR"
 
@@ -80,6 +81,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: BinDayConfigEntry, async
         known.update(slug(b) for b in new)
         if new:
             async_add_entities(BinDayBinSensor(coordinator, b) for b in new)
+            if WEIGHTS in features:
+                async_add_entities(BinDayBinWeightSensor(coordinator, b) for b in new)
 
     add_bins()
     entry.async_on_unload(coordinator.async_add_listener(add_bins))
@@ -122,3 +125,49 @@ class BinDayBinSensor(BinDayEntity, SensorEntity):
         if not lifts:
             return {"bin": self._bin}
         return {"bin": self._bin, "last_lift": lifts[-1].when.isoformat(), "last_weight_kg": lifts[-1].weight}
+
+
+class BinDayBinWeightSensor(BinDayEntity, SensorEntity):
+    """What one bin type weighed the last time it was emptied; its past lifts go into the statistics, for the graph."""
+
+    _attr_device_class = SensorDeviceClass.WEIGHT
+    _attr_native_unit_of_measurement = UnitOfMass.KILOGRAMS
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_suggested_display_precision = 1
+    _attr_translation_key = "bin_weight"
+
+    def __init__(self, coordinator: BinDayCoordinator, bin_: str) -> None:
+        super().__init__(coordinator, f"bin_{slug(bin_)}_weight")
+        self._bin = bin_
+        self._attr_translation_placeholders = {"bin": bin_}
+        self._written: set[datetime] = set()
+
+    def _lifts(self) -> list[Lift]:
+        return [x for x in self.coordinator.data.lifts if x.material == self._bin and x.weight is not None]
+
+    def _write_history(self) -> None:
+        new = [x for x in self._lifts() if x.when not in self._written]
+        if new and import_weights(self.hass, self.entity_id, new):
+            self._written.update(x.when for x in new)
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self._write_history()
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        self._write_history()
+        super()._handle_coordinator_update()
+
+    @property
+    def native_value(self) -> float | None:
+        lifts = self._lifts()
+        return lifts[-1].weight if lifts else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        lifts = self._lifts()
+        if not lifts:
+            return {"bin": self._bin}
+        return {"bin": self._bin, "date": lifts[-1].when.isoformat(), "lifts": len(lifts),
+                "history": [{"date": x.when.date().isoformat(), "kg": x.weight} for x in lifts[-12:]]}

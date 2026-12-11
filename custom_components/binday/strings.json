@@ -51,6 +51,9 @@
       },
       "last_invoice": {
         "name": "Last invoice"
+      },
+      "bin_weight": {
+        "name": "{bin} weight"
       }
     },
     "binary_sensor": {

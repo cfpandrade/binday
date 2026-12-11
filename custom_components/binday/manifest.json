@@ -1,0 +1,14 @@
+{
+  "domain": "binday",
+  "name": "BinDay",
+  "codeowners": [
+    "@cfpandrade"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/cfpandrade/binday",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/cfpandrade/binday/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

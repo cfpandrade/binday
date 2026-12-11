@@ -1,0 +1,67 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "BinDay",
+        "description": "Choose your waste collection provider.",
+        "data": {
+          "provider": "Provider"
+        }
+      },
+      "account": {
+        "title": "{provider}",
+        "description": "Sign in with the account you use on {website}. It is stored only in your Home Assistant.",
+        "data": {
+          "email": "Email",
+          "username": "Username",
+          "password": "Password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in again",
+        "description": "{provider} no longer accepts the password of {account}. Enter it again.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "The provider did not accept the email or password.",
+      "cannot_connect": "Could not reach the provider. Try again later.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This account is already set up.",
+      "reauth_successful": "Signed in again."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_collection": {
+        "name": "Next collection"
+      },
+      "bin_collection": {
+        "name": "{bin} collection"
+      },
+      "last_lift_weight": {
+        "name": "Last collection weight"
+      },
+      "balance": {
+        "name": "Balance"
+      },
+      "last_invoice": {
+        "name": "Last invoice"
+      }
+    },
+    "binary_sensor": {
+      "collection_tomorrow": {
+        "name": "Collection tomorrow"
+      }
+    },
+    "calendar": {
+      "collections": {
+        "name": "Collections"
+      }
+    }
+  }
+}

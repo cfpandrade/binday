@@ -1,0 +1,67 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "BinDay",
+        "description": "Elige tu empresa de recogida de basura.",
+        "data": {
+          "provider": "Proveedor"
+        }
+      },
+      "account": {
+        "title": "{provider}",
+        "description": "Inicia sesión con la cuenta que usas en {website}. Solo se guarda en tu Home Assistant.",
+        "data": {
+          "email": "Correo electrónico",
+          "username": "Usuario",
+          "password": "Contraseña"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Inicia sesión de nuevo",
+        "description": "{provider} ya no acepta la contraseña de {account}. Vuelve a escribirla.",
+        "data": {
+          "password": "Contraseña"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "El proveedor no ha aceptado el correo o la contraseña.",
+      "cannot_connect": "No se ha podido contactar con el proveedor. Inténtalo más tarde.",
+      "unknown": "Error inesperado."
+    },
+    "abort": {
+      "already_configured": "Esta cuenta ya está configurada.",
+      "reauth_successful": "Sesión iniciada de nuevo."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_collection": {
+        "name": "Próxima recogida"
+      },
+      "bin_collection": {
+        "name": "Recogida de {bin}"
+      },
+      "last_lift_weight": {
+        "name": "Peso de la última recogida"
+      },
+      "balance": {
+        "name": "Saldo"
+      },
+      "last_invoice": {
+        "name": "Última factura"
+      }
+    },
+    "binary_sensor": {
+      "collection_tomorrow": {
+        "name": "Recogida mañana"
+      }
+    },
+    "calendar": {
+      "collections": {
+        "name": "Recogidas"
+      }
+    }
+  }
+}

@@ -3,6 +3,8 @@
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=cfpandrade&repository=binday&category=integration)
 [![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=binday)
 
+<img src="custom_components/binday/brand/icon.png" width="120" align="right" alt="BinDay">
+
 **Know when your bins go out, from your own waste collection account.** BinDay signs in to your
 provider's customer portal with your account and brings into Home Assistant when each bin is
 collected next, a calendar of collections and, when the provider gives them, how much each lift

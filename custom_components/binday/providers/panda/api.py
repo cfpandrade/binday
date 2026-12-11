@@ -64,12 +64,12 @@ class PandaClient:
         verifier = secrets.token_urlsafe(64)
         challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
         base = f"{B2C_BASE}/{B2C_POLICY}"
-        # Microsoft's sign-in keeps its state in cookies: each sign-in starts with none.
+        # Microsoft's sign-in keeps its state in cookies: each sign-in starts with none. They must go back unquoted.
         if self._login_session is not None:
             self._login_session.cookie_jar.clear()
             await self._sign_in(self._login_session, base, verifier, challenge)
         else:
-            async with aiohttp.ClientSession(cookie_jar=aiohttp.CookieJar(), timeout=TIMEOUT) as http:
+            async with aiohttp.ClientSession(cookie_jar=aiohttp.CookieJar(quote_cookie=False), timeout=TIMEOUT) as http:
                 await self._sign_in(http, base, verifier, challenge)
 
     async def _sign_in(self, http: aiohttp.ClientSession, base: str, verifier: str, challenge: str) -> None:
@@ -96,6 +96,7 @@ class PandaClient:
                 except ValueError:
                     answer = {}
             if str(answer.get("status")) != "200":
+                _LOGGER.warning("Panda sign-in refused (HTTP %s, status %s): %s", r.status, answer.get("status"), answer.get("message"))
                 raise ProviderAuthError(str(answer.get("message") or "email or password not accepted"))
 
             async with http.get(f"{base}/api/CombinedSigninAndSignup/confirmed", timeout=TIMEOUT,

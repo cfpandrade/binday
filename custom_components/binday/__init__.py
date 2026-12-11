@@ -16,8 +16,9 @@ PLATFORMS = [Platform.BINARY_SENSOR, Platform.CALENDAR, Platform.SENSOR]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: BinDayConfigEntry) -> bool:
-    # sign-ins that keep their state in cookies get a session of their own, apart from Home Assistant's shared one
-    login_session = async_create_clientsession(hass, cookie_jar=aiohttp.CookieJar())
+    # sign-ins that keep their state in cookies get a session of their own, apart from Home Assistant's shared one;
+    # cookie values go as the server sent them (quoted, Microsoft's sign-in does not recognise its own CSRF cookie)
+    login_session = async_create_clientsession(hass, cookie_jar=aiohttp.CookieJar(quote_cookie=False))
     entry.async_on_unload(login_session.close)
     provider = PROVIDERS[entry.data[CONF_PROVIDER]](async_get_clientsession(hass), dict(entry.data), login_session)
     coordinator = BinDayCoordinator(hass, entry, provider)

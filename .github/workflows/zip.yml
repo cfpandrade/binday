@@ -1,0 +1,44 @@
+name: zip
+
+# HACS installs BinDay from a binday.zip attached to each release (hacs.json: zip_release), so GitHub counts the
+# downloads: how many installs and updates there are, and nothing about who. The release is made by the battery's
+# gate after «ciclo»; this attaches the zip to it.
+on:
+  workflow_run:
+    workflows: [ciclo]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release to attach the zip to (empty: the latest)"
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: which release
+        id: rel
+        run: |
+          if [ -n "${{ inputs.tag }}" ]; then tag="${{ inputs.tag }}"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then tag=$(gh release view --json tagName --jq .tagName)
+          else tag=$(git tag --points-at "${{ github.event.workflow_run.head_sha }}" | sort -V | tail -1); fi
+          if [ -z "$tag" ]; then echo "no release for this commit: nothing to attach"; exit 0; fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: build and attach binday.zip
+        if: steps.rel.outputs.tag != ''
+        run: |
+          git checkout -q "${{ steps.rel.outputs.tag }}"
+          (cd custom_components/binday && zip -qr "$GITHUB_WORKSPACE/binday.zip" . -x '__pycache__/*')
+          gh release upload "${{ steps.rel.outputs.tag }}" binday.zip --clobber
+          echo "binday.zip attached to ${{ steps.rel.outputs.tag }}"

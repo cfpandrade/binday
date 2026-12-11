@@ -1,5 +1,7 @@
 {
   "name": "BinDay",
   "render_readme": true,
+  "zip_release": true,
+  "filename": "binday.zip",
   "homeassistant": "2025.4.0"
 }
